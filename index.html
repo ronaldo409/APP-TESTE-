@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>APP TESTE | Agendamento Profissional</title>
+  <meta name="description" content="Sistema de agendamento para teste - APP TESTE. Ambiente demonstrativo com design digital e fogos.">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      position: relative;
+      background: radial-gradient(circle at 20% 30%, #0a0f1e, #03060f);
+      overflow-x: hidden;
+    }
+
+    /* Canvas para efeito digital e fogos */
+    #digitalCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .container {
+      background: rgba(8, 12, 25, 0.75);
+      backdrop-filter: blur(14px);
+      border-radius: 48px;
+      max-width: 540px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 32px 28px 40px;
+      box-shadow: 0 30px 50px rgba(0,0,0,0.6), 0 0 0 1px rgba(0, 255, 255, 0.15);
+      transition: all 0.3s ease;
+      position: relative;
+      z-index: 2;
+      border: 1px solid rgba(0, 255, 255, 0.2);
+    }
+
+    .logo-area {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .robot-icon {
+      font-size: 68px;
+      filter: drop-shadow(0 8px 20px rgba(0,200,255,0.5));
+      display: inline-block;
+      animation: float 3s ease-in-out infinite;
+      background: linear-gradient(135deg, #a5f3fc, #2dd4bf);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+      100% { transform: translateY(0px); }
+    }
+
+    .logo-title {
+      font-size: 34px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      background: linear-gradient(125deg, #FFFFFF, #00e0ff, #ff00cc);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-top: 8px;
+    }
+
+    .logo-title span {
+      background: linear-gradient(135deg, #2dd4bf, #22d3ee);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      font-weight: 800;
+    }
+
+    .sub {
+      font-size: 14px;
+      color: #7dd3fc;
+      margin-top: 8px;
+      border-top: 1px solid rgba(0, 255, 255, 0.3);
+      display: inline-block;
+      padding-top: 8px;
+      letter-spacing: 0.5px;
+      font-weight: 400;
+    }
+
+    h3 {
+      font-weight: 600;
+      font-size: 24px;
+      text-align: center;
+      margin: 20px 0 24px;
+      color: #f0f9ff;
+      letter-spacing: -0.3px;
+    }
+
+    .field-group {
+      margin-bottom: 20px;
+      text-align: left;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      font-size: 14px;
+      color: #bae6fd;
+      letter-spacing: 0.3px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 15px 18px;
+      background: #0a0f1ccc;
+      border: 1px solid #2dd4bf66;
+      border-radius: 32px;
+      font-size: 15px;
+      transition: all 0.2s;
+      color: #f8fafc;
+      font-weight: 500;
+      outline: none;
+      font-family: inherit;
+      backdrop-filter: blur(4px);
+    }
+
+    input::placeholder {
+      color: #94a3b8;
+      font-weight: 400;
+    }
+
+    input:focus, select:focus {
+      border-color: #00ffff;
+      box-shadow: 0 0 0 3px rgba(0, 255, 255, 0.25);
+      background: #0f172ae6;
+    }
+
+    select option {
+      background: #0a0f1e;
+      color: #e2e8f0;
+    }
+
+    .btn-primary {
+      background: linear-gradient(95deg, #0a1a2a, #0b3b44);
+      color: white;
+      font-weight: 700;
+      font-size: 18px;
+      padding: 16px;
+      border: none;
+      border-radius: 56px;
+      cursor: pointer;
+      transition: all 0.25s;
+      width: 100%;
+      margin-top: 20px;
+      letter-spacing: 0.8px;
+      box-shadow: 0 8px 20px rgba(0, 200, 255, 0.2);
+      border: 1px solid rgba(0, 255, 255, 0.5);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(95deg, #124c5e, #0f6b7a);
+      transform: scale(1.02);
+      box-shadow: 0 12px 28px rgba(0, 200, 255, 0.4);
+      border-color: #0ff;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .info-note {
+      margin-top: 28px;
+      padding: 14px 18px;
+      background: rgba(0, 0, 0, 0.5);
+      border-radius: 32px;
+      font-size: 13px;
+      color: #b9f2ff;
+      text-align: center;
+      line-height: 1.5;
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(0, 255, 255, 0.25);
+    }
+
+    footer {
+      font-size: 11px;
+      text-align: center;
+      margin-top: 28px;
+      color: #5ee0fa;
+      opacity: 0.8;
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 24px 20px 32px;
+      }
+      .logo-title {
+        font-size: 28px;
+      }
+      .robot-icon {
+        font-size: 54px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="digitalCanvas"></canvas>
+
+  <div class="container" id="mainAppContainer">
+    <div class="logo-area">
+      <div class="robot-icon">🤖⚡</div>
+      <div class="logo-title">APP <span>TESTE</span></div>
+      <div class="sub">agendamento digital • fogos & inovação</div>
+    </div>
+
+    <h3>📋 Agendamento Rápido</h3>
+
+    <div class="field-group">
+      <label>👤 Nome completo</label>
+      <input type="text" id="nome" placeholder="Ex: Ana Pereira da Silva" autocomplete="off">
+    </div>
+
+    <div class="field-group">
+      <label>📅 Data desejada</label>
+      <input type="date" id="data" min="">
+    </div>
+
+    <div class="field-group">
+      <label>⏰ Horário</label>
+      <select id="hora">
+        <option value="" disabled selected>— Selecione um horário —</option>
+        <option>09:00</option><option>09:30</option><option>10:00</option><option>10:30</option>
+        <option>11:00</option><option>11:30</option><option>13:00</option><option>13:30</option>
+        <option>14:00</option><option>14:30</option><option>15:00</option><option>15:30</option>
+        <option>16:00</option><option>16:30</option><option>17:00</option><option>17:30</option>
+        <option>18:00</option><option>18:30</option>
+      </select>
+    </div>
+
+    <button class="btn-primary" id="btnAgendar">📱 Confirmar via WhatsApp</button>
+
+    <div class="info-note">
+      🎆 <strong>APP TESTE Digital Experience</strong><br>
+      Ambiente futurista com efeitos visuais. Preencha seus dados e confirme o agendamento.
+    </div>
+    <footer>
+      APP TESTE • tecnologia interativa • simulação profissional
+    </footer>
+  </div>
+
+  <script>
+    // ============================================================
+    // EFEITO DIGITAL + FOGOS DE ARTIFÍCIO (canvas animado)
+    // ============================================================
+    const canvas = document.getElementById('digitalCanvas');
+    let ctx = canvas.getContext('2d');
+    let width, height;
+    
+    // Partículas para efeito de "fogos" e matrix digital
+    let particles = [];
+    let digitalLines = [];
+    
+    function resizeCanvas() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width;
+      canvas.height = height;
+    }
+    
+    // Classe de partículas (fogos / faíscas)
+    class Particle {
+      constructor(x, y, vx, vy, color, size, life) {
+        this.x = x;
+        this.y = y;
+        this.vx = vx;
+        this.vy = vy;
+        this.color = color;
+        this.size = size;
+        this.life = life;
+        this.maxLife = life;
+      }
+      
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.vy += 0.08; // gravidade suave
+        this.life -= 1;
+        return this.life > 0;
+      }
+      
+      draw(ctx) {
+        const alpha = Math.min(1, this.life / this.maxLife);
+        ctx.globalAlpha = alpha * 0.9;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fillStyle = this.color;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+    }
+    
+    // Linhas de fundo digital (grade / matrix)
+    class DigitalLine {
+      constructor() {
+        this.x = Math.random() * width;
+        this.y = 0;
+        this.speed = 1 + Math.random() * 2;
+        this.length = 10 + Math.random() * 25;
+        this.characters = ['0', '1', '1', '0', '⚡', '●', '▬', '❯', '◆', '▪'];
+        this.opacity = 0.1 + Math.random() * 0.3;
+      }
+      
+      update() {
+        this.y += this.speed;
+        if (this.y > height) {
+          this.y = -20;
+          this.x = Math.random() * width;
+        }
+      }
+      
+      draw(ctx) {
+        ctx.font = '14px "Courier New", monospace';
+        ctx.fillStyle = `rgba(0, 255, 200, ${this.opacity * 0.6})`;
+        for (let i = 0; i < this.length; i++) {
+          const char = this.characters[Math.floor(Math.random() * this.characters.length)];
+          ctx.fillText(char, this.x, this.y - i * 16);
+        }
+      }
+    }
+    
+    // Criar fogos em posição aleatória (efeito festivo)
+    function createFirework(x, y) {
+      const colors = ['#ff0040', '#ffaa00', '#00ffcc', '#ff44cc', '#33ff99', '#ff6600', '#ff33ff', '#00ccff'];
+      const particleCount = 35 + Math.floor(Math.random() * 25);
+      for (let i = 0; i < particleCount; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 1.2 + Math.random() * 3.5;
+        const vx = Math.cos(angle) * speed * (Math.random() * 1.5);
+        const vy = Math.sin(angle) * speed * (Math.random() * 1.5);
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        const size = 2 + Math.random() * 3;
+        const life = 60 + Math.random() * 40;
+        particles.push(new Particle(x, y, vx, vy, color, size, life));
+      }
+    }
+    
+    // Ocasionalmente disparar fogos em posições aleatórias da tela
+    let lastFirework = 0;
+    function triggerRandomFireworks(nowTime) {
+      if (!lastFirework) lastFirework = nowTime;
+      // A cada 2~4 segundos solta um fogo em local aleatório (mantém o tema "fogos")
+      if (nowTime - lastFirework > 2200 + Math.random() * 2000) {
+        lastFirework = nowTime;
+        const randX = 50 + Math.random() * (width - 100);
+        const randY = 70 + Math.random() * (height * 0.5);
+        createFirework(randX, randY);
+        // Às vezes dois fogos simultâneos
+        if (Math.random() > 0.6) {
+          setTimeout(() => {
+            createFirework(randX + (Math.random() - 0.5) * 80, randY + (Math.random() - 0.5) * 60);
+          }, 80);
+        }
+      }
+    }
+    
+    // Animar todas as partículas e linhas digitais
+    let digitalLinesArr = [];
+    function initDigitalEffects() {
+      digitalLinesArr = [];
+      for (let i = 0; i < 70; i++) {
+        digitalLinesArr.push(new DigitalLine());
+      }
+    }
+    
+    function animateDigital() {
+      if (!ctx) return;
+      ctx.clearRect(0, 0, width, height);
+      
+      // Desenhar fundo semitransparente para rastro suave
+      ctx.fillStyle = 'rgba(3, 6, 15, 0.12)';
+      ctx.fillRect(0, 0, width, height);
+      
+      // Linhas digitais animadas (matrix suave)
+      for (let line of digitalLinesArr) {
+        line.update();
+        line.draw(ctx);
+      }
+      
+      // Atualizar e desenhar partículas de fogos
+      for (let i = 0; i < particles.length; i++) {
+        const alive = particles[i].update();
+        if (alive) {
+          particles[i].draw(ctx);
+        } else {
+          particles.splice(i, 1);
+          i--;
+        }
+      }
+      
+      // Pequeno brilho extra: estrelas cintilantes digitais
+      if (Math.random() > 0.97) {
+        const glitchX = Math.random() * width;
+        const glitchY = Math.random() * height;
+        ctx.beginPath();
+        ctx.arc(glitchX, glitchY, 2, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(0, 255, 200, ${0.3 + Math.random() * 0.4})`;
+        ctx.fill();
+      }
+      
+      requestAnimationFrame(function(ts) {
+        triggerRandomFireworks(performance.now());
+        animateDigital();
+      });
+    }
+    
+    // Ajustar canvas e reiniciar efeitos ao redimensionar
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      initDigitalEffects();
+    });
+    
+    // ============================================================
+    // LÓGICA DO AGENDAMENTO (sem intervalo fixo, sem expiração)
+    // ============================================================
+    const btnAgendar = document.getElementById('btnAgendar');
+    const nomeInput = document.getElementById('nome');
+    const dataInput = document.getElementById('data');
+    const horaSelect = document.getElementById('hora');
+
+    function setMinDate() {
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+      const minDate = `${yyyy}-${mm}-${dd}`;
+      dataInput.setAttribute('min', minDate);
+      const maxDateObj = new Date();
+      maxDateObj.setDate(today.getDate() + 90);
+      const maxY = maxDateObj.getFullYear();
+      const maxM = String(maxDateObj.getMonth() + 1).padStart(2, '0');
+      const maxD = String(maxDateObj.getDate()).padStart(2, '0');
+      dataInput.setAttribute('max', `${maxY}-${maxM}-${maxD}`);
+    }
+    
+    function agendarTeste() {
+      let nome = nomeInput.value.trim();
+      let data = dataInput.value;
+      let hora = horaSelect.value;
+      
+      if (nome === "") {
+        alert("🤖 Por favor, informe seu nome completo.");
+        nomeInput.focus();
+        return;
+      }
+      if (nome.length < 3) {
+        alert("📛 O nome deve ter pelo menos 3 caracteres.");
+        return;
+      }
+      if (data === "") {
+        alert("📅 Selecione uma data para o agendamento.");
+        return;
+      }
+      
+      const selectedDate = new Date(data);
+      const todayDate = new Date();
+      todayDate.setHours(0,0,0,0);
+      if (selectedDate < todayDate) {
+        alert("⏮️ Não é possível agendar em datas passadas. Escolha um dia futuro.");
+        return;
+      }
+      
+      if (hora === "" || hora === null || hora === "— Selecione um horário —") {
+        alert("⏰ Escolha um horário disponível.");
+        return;
+      }
+      
+      // Mensagem sem referência a duração fixa
+      let mensagem = `*🤖 APP TESTE - AGENDAMENTO DIGITAL*%0A%0A` +
+                     `Olá! Meu nome é *${nome}*. Gostaria de confirmar um horário para serviços de manicure e pedicure (demonstração).%0A` +
+                     `📅 *Data:* ${data}%0A` +
+                     `⏰ *Horário:* ${hora}%0A` +
+                     `✨ *Plataforma:* APP TESTE (ambiente interativo com efeitos visuais)%0A%0A` +
+                     `Agradeço a atenção. 🎆🤖`;
+      
+      let telefone = "5591993377941";
+      let url = `https://wa.me/${telefone}?text=${mensagem}`;
+      
+      const btn = btnAgendar;
+      const originalText = btn.textContent;
+      btn.textContent = "🔄 Conectando ao WhatsApp...";
+      btn.disabled = true;
+      
+      // Efeito extra: disparar fogos ao clicar no botão (celebração)
+      const rect = btn.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      createFirework(centerX, centerY);
+      setTimeout(() => { createFirework(centerX - 30, centerY - 15); }, 100);
+      setTimeout(() => { createFirework(centerX + 40, centerY - 10); }, 200);
+      
+      setTimeout(() => {
+        window.open(url, "_blank");
+        setTimeout(() => {
+          btn.textContent = originalText;
+          btn.disabled = false;
+        }, 900);
+      }, 200);
+    }
+    
+    function initApp() {
+      setMinDate();
+      btnAgendar.addEventListener('click', agendarTeste);
+      
+      const inputs = [nomeInput, dataInput, horaSelect];
+      inputs.forEach(input => {
+        if(input && input.addEventListener) {
+          input.addEventListener('keypress', (e) => {
+            if(e.key === 'Enter') {
+              e.preventDefault();
+              agendarTeste();
+            }
+          });
+        }
+      });
+      
+      console.log(`✅ APP TESTE ativo — Fundo digital com fogos e sem intervalo fixo`);
+    }
+    
+    // Iniciar canvas e animações
+    resizeCanvas();
+    initDigitalEffects();
+    animateDigital();
+    
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
